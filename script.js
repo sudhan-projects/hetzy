@@ -79,6 +79,28 @@ function prepareBirthdayHomeMusic() {
   }
 
   birthdayHomeAudio.pause();
+
+  try {
+    birthdayHomeAudio.currentTime = 0;
+  } catch (_) {}
+
+  // Start unmuted but at zero volume during the Yes-button click.
+  birthdayHomeAudio.volume = 0;
+  birthdayHomeAudio.muted = false;
+
+  // This must run directly inside the Yes-button click.
+  const startAttempt = birthdayHomeAudio.play();
+
+  startAttempt.then(() => {
+    console.info("Homepage birthday music is ready.");
+  }).catch(error => {
+    console.error("Homepage music could not start:", error);
+  });
+
+  return startAttempt;
+}
+
+  birthdayHomeAudio.pause();
   try { birthdayHomeAudio.currentTime = 0; } catch (_) {}
   birthdayHomeAudio.volume = 0;
   birthdayHomeAudio.muted = true;
