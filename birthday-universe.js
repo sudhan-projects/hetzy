@@ -77,6 +77,12 @@ if (universeSection && universeMount) {
   function startUniverseMusic() {
     musicRequested = true;
 
+    // Stop the homepage soundtrack before starting this card's soundtrack.
+    // This avoids two background tracks competing during the transition.
+    if (typeof window.stopBirthdayHomeMusicNow === "function") {
+      window.stopBirthdayHomeMusicNow();
+    }
+
     if (musicFadeFrame !== null) {
       cancelAnimationFrame(musicFadeFrame);
       musicFadeFrame = null;
@@ -86,14 +92,18 @@ if (universeSection && universeMount) {
     universeAudio.currentTime = 0;
     universeAudio.volume = 0;
 
+    // The card click is a direct user gesture, so request playback here.
     universeAudio.play()
       .then(() => {
         if (musicRequested) {
           fadeUniverseMusic(0.65, 4000);
+        } else {
+          universeAudio.pause();
         }
       })
       .catch(error => {
         console.error("Universe music could not play:", error);
+        // Keep the request active; a later re-entry can try playback again.
       });
   }
 
