@@ -1,0 +1,472 @@
+// PERSONALISE YOUR CONTENT in the CONFIG section below.
+const CONFIG = {
+  // Put your playlist audio files in assets/playlist/ and list them here.
+  playlist: [
+     { title: "Ennavale", artist: "for hetzy kutty by Sudhan", src: "assets/playlist/Ennavale.mp3" },
+
+  ],
+  // Add image paths here. Example: "assets/memories/photos/photo1.jpg"
+  photos: [
+    "assets/memories/photos/photo.jpeg"
+  ],
+  // Add short video paths here. Example: "assets/memories/videos/clip1.mp4"
+  videos: [
+    "assets/memories/videos/hzvd1.mp4",
+    "assets/memories/videos/hzvd2.mp4",
+    "assets/memories/videos/hzvd3.mp4",
+    "assets/memories/videos/hzvd4.mp4"
+  ],
+  // Put your recorded voice file in assets/voice/ and set its path here.
+  voice: "assets/voice/your-voice-message.mp3"
+};
+
+const screens = [...document.querySelectorAll(".screen")];
+
+function showScreen(id) {
+  screens.forEach(s => s.classList.toggle("active", s.id === id));
+  window.scrollTo({top: 0, behavior: "smooth"});
+}
+
+
+// HOMEPAGE HAPPY BIRTHDAY MUSIC
+const birthdayHomeAudio = new Audio("assets/happy-birthday.mp3");
+birthdayHomeAudio.loop = true;
+birthdayHomeAudio.preload = "auto";
+birthdayHomeAudio.volume = 0;
+
+let homeMusicFadeFrame = null;
+let homeMusicShouldPlay = false;
+
+function fadeHomeMusic(targetVolume, duration, onComplete) {
+  if (homeMusicFadeFrame !== null) {
+    cancelAnimationFrame(homeMusicFadeFrame);
+    homeMusicFadeFrame = null;
+  }
+
+  const startVolume = birthdayHomeAudio.volume;
+  const startTime = performance.now();
+
+  function fade(now) {
+    const progress = Math.min(1, (now - startTime) / duration);
+
+    birthdayHomeAudio.volume =
+      startVolume + (targetVolume - startVolume) * progress;
+
+    if (progress < 1) {
+      homeMusicFadeFrame = requestAnimationFrame(fade);
+    } else {
+      homeMusicFadeFrame = null;
+      if (onComplete) onComplete();
+    }
+  }
+
+  homeMusicFadeFrame = requestAnimationFrame(fade);
+}
+
+
+function prepareBirthdayHomeMusic() {
+  homeMusicShouldPlay = true;
+
+  if (homeMusicFadeFrame !== null) {
+    cancelAnimationFrame(homeMusicFadeFrame);
+    homeMusicFadeFrame = null;
+  }
+
+  birthdayHomeAudio.pause();
+  birthdayHomeAudio.currentTime = 0;
+  birthdayHomeAudio.volume = 0;
+
+  return birthdayHomeAudio.play().catch(error => {
+    console.error("Homepage music could not start:", error);
+    homeMusicShouldPlay = false;
+  });
+}
+
+
+
+
+function startBirthdayHomeMusic() {
+  if (!homeMusicShouldPlay) return;
+
+  if (birthdayHomeAudio.paused) {
+    console.error("Homepage music was paused before fade-in.");
+    return;
+  }
+
+  fadeHomeMusic(0.55, 3000);
+}
+
+
+
+function stopBirthdayHomeMusic() {
+  homeMusicShouldPlay = false;
+
+  fadeHomeMusic(0, 1800, () => {
+    birthdayHomeAudio.pause();
+    birthdayHomeAudio.currentTime = 0;
+  });
+}
+
+
+
+
+
+// Open the selected surprise card
+document.querySelectorAll("[data-open]").forEach(button => {
+  button.addEventListener("click", () => {
+
+    // Fade out homepage birthday music.
+    stopBirthdayHomeMusic();
+
+    // Open the selected card.
+showScreen(button.dataset.open);
+
+    // Reset Memories to its Photos / Videos menu.
+    if (button.dataset.open === "memories") {
+      resetMemories();
+    }
+
+  });
+});
+
+const yesButton = document.getElementById("yesButton");
+const noButton = document.getElementById("noButton");
+const teddyScreen = document.getElementById("teddyScreen");
+
+let clickCount = 0;
+
+noButton.addEventListener("click", () => {
+  clickCount = Math.min(clickCount + 1, 4);
+
+  yesButton.classList.remove(
+    "grow-1", "grow-2", "grow-3", "grow-4"
+  );
+
+  noButton.classList.remove(
+    "shrink-1", "shrink-2", "shrink-3", "shrink-4"
+  );
+
+  yesButton.classList.add(`grow-${clickCount}`);
+  noButton.classList.add(`shrink-${clickCount}`);
+});
+
+yesButton.addEventListener("click", () => {
+  prepareBirthdayHomeMusic();
+
+  teddyScreen.hidden = false;
+
+  setTimeout(() => {
+    teddyScreen.hidden = true;
+
+    yesButton.classList.remove(
+      "grow-1", "grow-2", "grow-3", "grow-4"
+    );
+
+    noButton.classList.remove(
+      "shrink-1", "shrink-2", "shrink-3", "shrink-4"
+    );
+
+    clickCount = 0;
+    showScreen("surprises");
+    startBirthdayHomeMusic();
+
+  }, 3000);
+});
+
+
+
+
+document.querySelectorAll("[data-back]").forEach(button => {
+  button.addEventListener("click", () => {
+    showScreen("surprises");
+
+    // Restart homepage birthday music from the beginning.
+    homeMusicShouldPlay = true;
+    birthdayHomeAudio.currentTime = 0;
+    startBirthdayHomeMusic();
+  });
+});
+
+
+// Open the eighth card: Sudhan AI Ghost
+
+
+function formatTime(seconds) {
+  if (!Number.isFinite(seconds)) return "0:00";
+  const m = Math.floor(seconds / 60);
+  const s = Math.floor(seconds % 60).toString().padStart(2, "0");
+  return `${m}:${s}`;
+}
+
+function setupPlayer(prefix, audio, playButton, replayButton, seek, current, duration, status, onEnded) {
+  playButton.addEventListener("click", async () => {
+    if (!audio.src) {
+      status.textContent = "Add your audio file path in script.js first.";
+      return;
+    }
+
+    if (audio.paused) {
+      try {
+        await audio.play();
+      } catch {
+        status.textContent = "Couldn't play this file. Check the audio path.";
+      }
+    } else audio.pause();
+  });
+
+  replayButton.addEventListener("click", async () => {
+    if (!audio.src) {
+      status.textContent = "Add your audio file path in script.js first.";
+      return;
+    }
+
+    audio.currentTime = 0;
+
+    try {
+      await audio.play();
+    } catch {
+      status.textContent = "Couldn't play this file. Check the audio path.";
+    }
+  });
+
+  audio.addEventListener("play", () => {
+    playButton.textContent = "Ⅱ";
+    status.textContent = "Now playing";
+  });
+
+  audio.addEventListener("pause", () => {
+    playButton.textContent = "▶";
+    if (!audio.ended) status.textContent = "Paused";
+  });
+
+  audio.addEventListener("loadedmetadata", () => {
+    duration.textContent = formatTime(audio.duration);
+  });
+
+  audio.addEventListener("timeupdate", () => {
+    current.textContent = formatTime(audio.currentTime);
+    seek.value = audio.duration ? (audio.currentTime / audio.duration) * 100 : 0;
+  });
+
+  seek.addEventListener("input", () => {
+    if (audio.duration) {
+      audio.currentTime = audio.duration * Number(seek.value) / 100;
+    }
+  });
+
+  audio.addEventListener("ended", () => {
+    playButton.textContent = "▶";
+    if (onEnded) onEnded();
+    else status.textContent = "Finished — tap replay to listen again";
+  });
+}
+
+const musicAudio = document.getElementById("musicAudio");
+let trackIndex = 0;
+
+function loadTrack(index) {
+  if (!CONFIG.playlist.length) {
+    document.getElementById("trackName").textContent = "Your playlist goes here";
+    document.getElementById("trackSub").textContent = "Add songs in script.js";
+    return;
+  }
+
+  const track = CONFIG.playlist[index];
+  musicAudio.src = track.src;
+
+  document.getElementById("trackName").textContent = track.title;
+  document.getElementById("trackSub").textContent = track.artist || "For you ♡";
+}
+
+loadTrack(0);
+
+setupPlayer(
+  "music",
+  musicAudio,
+  document.getElementById("musicPlay"),
+  document.getElementById("musicReplay"),
+  document.getElementById("musicSeek"),
+  document.getElementById("musicCurrent"),
+  document.getElementById("musicDuration"),
+  document.getElementById("musicStatus"),
+  () => {
+    if (CONFIG.playlist.length > 1) {
+      trackIndex = (trackIndex + 1) % CONFIG.playlist.length;
+      loadTrack(trackIndex);
+      musicAudio.play();
+    } else {
+      document.getElementById("musicStatus").textContent =
+        "Finished — tap replay to listen again";
+    }
+  }
+);
+
+document.getElementById("musicNext").addEventListener("click", () => {
+  if (!CONFIG.playlist.length) {
+    document.getElementById("musicStatus").textContent = "Add songs in script.js first.";
+    return;
+  }
+
+  trackIndex = (trackIndex + 1) % CONFIG.playlist.length;
+  loadTrack(trackIndex);
+  musicAudio.play();
+});
+
+const voiceAudio = document.getElementById("voiceAudio");
+voiceAudio.src = CONFIG.voice;
+
+setupPlayer(
+  "voice",
+  voiceAudio,
+  document.getElementById("voicePlay"),
+  document.getElementById("voiceReplay"),
+  document.getElementById("voiceSeek"),
+  document.getElementById("voiceCurrent"),
+  document.getElementById("voiceDuration"),
+  document.getElementById("voiceStatus")
+);
+
+
+
+/* ==================================
+   MEMORIES - PHOTO ALBUM & VIDEOS
+================================== */
+
+const memoryMenu = document.getElementById("memoryMenu");
+const photoAlbumView = document.getElementById("photoAlbumView");
+const videoGalleryView = document.getElementById("videoGalleryView");
+
+const albumPhoto = document.getElementById("albumPhoto");
+const albumCaption = document.getElementById("albumCaption");
+const albumPageNumber = document.getElementById("albumPageNumber");
+const albumCounter = document.getElementById("albumCounter");
+
+const albumPrevious = document.getElementById("albumPrevious");
+const albumNext = document.getElementById("albumNext");
+
+const videoGallery = document.getElementById("videoGallery");
+
+let currentPhotoIndex = 0;
+
+function showMemoryMenu() {
+  memoryMenu.hidden = false;
+  photoAlbumView.hidden = true;
+  videoGalleryView.hidden = true;
+}
+
+function showMemoryView(view) {
+  memoryMenu.hidden = true;
+  photoAlbumView.hidden = view !== "photos";
+  videoGalleryView.hidden = view !== "videos";
+}
+
+function updateAlbumPage() {
+  if (!CONFIG.photos.length) {
+    albumPhoto.removeAttribute("src");
+    albumCaption.textContent = "Add your photos to the memories folder ♡";
+    albumPageNumber.textContent = "";
+    albumCounter.textContent = "0 / 0";
+    albumPrevious.disabled = true;
+    albumNext.disabled = true;
+    return;
+  }
+
+  albumPhoto.classList.remove("page-turn");
+
+  // Restart the page animation.
+  void albumPhoto.offsetWidth;
+
+  albumPhoto.src = CONFIG.photos[currentPhotoIndex];
+  albumPhoto.alt = `Memory ${currentPhotoIndex + 1}`;
+
+  albumPhoto.classList.add("page-turn");
+
+  albumPageNumber.textContent =
+    String(currentPhotoIndex + 1).padStart(2, "0");
+
+  albumCounter.textContent =
+    `${currentPhotoIndex + 1} / ${CONFIG.photos.length}`;
+
+  albumPrevious.disabled = currentPhotoIndex === 0;
+  albumNext.disabled =
+    currentPhotoIndex === CONFIG.photos.length - 1;
+}
+
+document.getElementById("showPhotos").addEventListener("click", () => {
+  showMemoryView("photos");
+  currentPhotoIndex = 0;
+  updateAlbumPage();
+});
+
+document.getElementById("showVideos").addEventListener("click", () => {
+  showMemoryView("videos");
+});
+
+document.getElementById("backFromPhotos").addEventListener("click", () => {
+  showMemoryMenu();
+});
+
+document.getElementById("backFromVideos").addEventListener("click", () => {
+  videoGallery.querySelectorAll("video").forEach(video => video.pause());
+  showMemoryMenu();
+});
+
+albumPrevious.addEventListener("click", () => {
+  if (currentPhotoIndex > 0) {
+    currentPhotoIndex--;
+    updateAlbumPage();
+  }
+});
+
+albumNext.addEventListener("click", () => {
+  if (currentPhotoIndex < CONFIG.photos.length - 1) {
+    currentPhotoIndex++;
+    updateAlbumPage();
+  }
+});
+
+/* Build the video cards */
+videoGallery.innerHTML = "";
+
+if (CONFIG.videos.length) {
+  CONFIG.videos.forEach((src, index) => {
+    const card = document.createElement("div");
+    card.className = "memory-video-card";
+
+    const video = document.createElement("video");
+    video.src = src;
+    video.controls = true;
+    video.playsInline = true;
+    video.preload = "metadata";
+
+    const title = document.createElement("p");
+    title.className = "memory-video-title";
+    title.textContent = `Memory ${String(index + 1).padStart(2, "0")}`;
+
+    // Pause other videos when one starts playing.
+    video.addEventListener("play", () => {
+      videoGallery.querySelectorAll("video").forEach(otherVideo => {
+        if (otherVideo !== video) otherVideo.pause();
+      });
+    });
+
+    card.appendChild(video);
+    card.appendChild(title);
+    videoGallery.appendChild(card);
+  });
+} else {
+  videoGallery.innerHTML =
+    '<p class="empty-note">Add your videos to the memories folder ♡</p>';
+}
+
+/* Show the two choices whenever Memories opens */
+function resetMemories() {
+  showMemoryMenu();
+  currentPhotoIndex = 0;
+  videoGallery.querySelectorAll("video").forEach(video => video.pause());
+}
+
+resetMemories();
+
+
+/* TINY US - FINAL BOSS GAME */

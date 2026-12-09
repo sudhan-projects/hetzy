@@ -1,0 +1,32 @@
+/* TINY US — polished game screen */
+#tiny-us{max-width:980px;margin:0 auto;text-align:center}
+#tiny-us .back{display:block;margin-bottom:12px}
+.tiny-game-wrap{position:relative;overflow:hidden;border:1px solid #ead6ee;border-radius:24px;background:#17132d;box-shadow:0 22px 60px #3d245522}
+.tiny-game-top{display:flex;justify-content:space-between;gap:16px;align-items:center;padding:15px 18px;background:linear-gradient(90deg,#2c214a,#46305d);color:#fff;text-align:left}
+.tiny-game-title{font:600 19px "Playfair Display",serif;letter-spacing:.2px}
+.tiny-game-subtitle{font-size:10px;color:#d9c9e7;margin-top:3px}
+.tiny-hud{display:flex;gap:14px;align-items:center;font-size:11px;font-weight:700;white-space:nowrap}
+.tiny-hud-block{min-width:105px;text-align:left}
+.tiny-hud-label{display:flex;justify-content:space-between;margin-bottom:5px;color:#fceafa}
+.tiny-bar{height:9px;background:#20182f;border:1px solid #ffffff35;border-radius:20px;overflow:hidden}
+.tiny-bar-fill{height:100%;width:100%;border-radius:20px;transition:width .2s}
+#heroBar{background:linear-gradient(90deg,#ff9cc9,#ffdf9b)}
+#bossBar{background:linear-gradient(90deg,#a98aff,#ff77a8)}
+#gameCanvas{display:block;width:100%;height:auto;aspect-ratio:16/9;background:#21193b;image-rendering:pixelated;touch-action:none}
+.tiny-game-bottom{padding:13px 15px 16px;background:#211a36;color:#f8eaf8}
+#gameMessage{min-height:20px;margin:0 0 12px;font-size:12px;color:#f4dff3}
+.tiny-controls{display:flex;justify-content:center;gap:9px;flex-wrap:wrap}
+.tiny-controls button,.tiny-start-button,.tiny-retry-button{border:1px solid #ffffff30;border-radius:12px;padding:12px 17px;background:#f0b5d4;color:#432b4c;font:700 12px "DM Sans",sans-serif;cursor:pointer;touch-action:none;box-shadow:0 4px 0 #a66f9d;transition:transform .12s,box-shadow .12s}
+.tiny-controls button:active,.tiny-start-button:active,.tiny-retry-button:active{transform:translateY(3px);box-shadow:0 1px 0 #a66f9d}
+.tiny-controls .attack-control{background:#d8c5ff;color:#38265c}
+.tiny-start-panel{padding:30px 16px;background:radial-gradient(circle at 50% 10%,#59406f,#211832 70%);color:white}
+.tiny-start-panel h3{font:600 28px "Playfair Display",serif;margin:0 0 8px}
+.tiny-start-panel p{font-size:12px;line-height:1.7;color:#e5d8ec;max-width:480px;margin:0 auto 18px}
+#tinyOverlay{position:absolute;inset:0;display:grid;place-items:center;padding:20px;background:#140f28c9;backdrop-filter:blur(5px);z-index:3;color:white}
+#tinyOverlay[hidden]{display:none}
+.tiny-overlay-card{max-width:440px;padding:26px 24px;border:1px solid #ffffff30;border-radius:22px;background:linear-gradient(145deg,#49345f,#251b3d);box-shadow:0 20px 70px #09061180}
+.tiny-overlay-card h3{font:600 32px "Playfair Display",serif;margin:0 0 9px}
+.tiny-overlay-card p{font-size:12px;line-height:1.7;color:#eadcf1;margin:0 0 18px}
+.tiny-birthday-cake{font-size:70px;filter:drop-shadow(0 0 18px #ffb5dc);animation:tinyCakePop .65s ease-in-out infinite alternate}
+@keyframes tinyCakePop{to{transform:translateY(-7px) scale(1.08)}}
+@media(max-width:600px){.tiny-game-top{align-items:flex-start;flex-direction:column}.tiny-hud{width:100%;justify-content:space-between}.tiny-hud-block{flex:1}.tiny-controls button{padding:12px 13px;flex:1;min-width:65px}.tiny-start-panel{padding:23px 12px}}

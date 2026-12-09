@@ -1,0 +1,12 @@
+SUPABASE CONNECTION
+
+The website uses the Supabase Project URL and publishable key in bouquet.js and admin.html. The publishable key is intended for browser use; never add a service_role/secret key.
+
+PUBLIC WEBSITE: index.html
+PRIVATE DASHBOARD: admin.html
+
+The dashboard signs in using your Supabase Auth email/password. The garden response table and private bucket must retain the RLS policies you configured. The website saves one row after all three questions are answered; voice recordings are uploaded to the private hetzy-replies bucket.
+
+Deploy both HTML files and the JS/CSS/assets together. Open /admin.html to sign in and view replies. Use HTTPS (GitHub Pages/Vercel/Netlify) for microphone recording; browsers generally require a secure context.
+
+PORTRAIT: add your hand-drawn image at assets/garden/hetzy-portrait.jpg. The project ZIP originally contained an empty assets/garden folder.
