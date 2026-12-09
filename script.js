@@ -225,6 +225,9 @@ document.querySelectorAll("[data-back]").forEach(button => {
   button.addEventListener("click", () => {
     showScreen("surprises");
 
+    voiceAudio.pause();
+    fadeVoiceBackground(0, VOICE_FADE_OUT_TIME, true);
+
     // Restart homepage birthday music from the beginning.
     homeMusicShouldPlay = true;
     birthdayHomeAudio.currentTime = 0;
@@ -370,6 +373,92 @@ setupPlayer(
   document.getElementById("voiceDuration"),
   document.getElementById("voiceStatus")
 );
+
+
+
+// PERSONAL VOICE - EMOTIONAL BACKGROUND MUSIC
+
+const voiceBackgroundAudio = new Audio(
+  "assets/voice/emotional-background.mp3"
+);
+
+voiceBackgroundAudio.loop = true;
+voiceBackgroundAudio.preload = "auto";
+
+// BACKGROUND MUSIC SETTINGS
+const VOICE_BACKGROUND_VOLUME = 0.15; // 15% volume
+const VOICE_FADE_IN_TIME = 3000;       // 3 seconds
+const VOICE_FADE_OUT_TIME = 2000;      // 2 seconds
+
+let voiceMusicFadeFrame = null;
+
+function fadeVoiceBackground(targetVolume, duration, pauseAfterFade = false) {
+  if (voiceMusicFadeFrame !== null) {
+    cancelAnimationFrame(voiceMusicFadeFrame);
+    voiceMusicFadeFrame = null;
+  }
+
+  const startVolume = voiceBackgroundAudio.volume;
+  const startTime = performance.now();
+
+  function fade(now) {
+    const progress = Math.min(1, (now - startTime) / duration);
+
+    voiceBackgroundAudio.volume =
+      startVolume + (targetVolume - startVolume) * progress;
+
+    if (progress < 1) {
+      voiceMusicFadeFrame = requestAnimationFrame(fade);
+    } else {
+      voiceMusicFadeFrame = null;
+
+      if (pauseAfterFade) {
+        voiceBackgroundAudio.pause();
+      }
+    }
+  }
+
+  voiceMusicFadeFrame = requestAnimationFrame(fade);
+}
+
+// Start background music when the voice starts.
+voiceAudio.addEventListener("play", async () => {
+  if (voiceAudio.currentTime < 1) {
+    voiceBackgroundAudio.currentTime = 0;
+  }
+
+  voiceBackgroundAudio.volume = 0;
+
+  try {
+    await voiceBackgroundAudio.play();
+
+    if (voiceAudio.paused) {
+      fadeVoiceBackground(0, VOICE_FADE_OUT_TIME, true);
+      return;
+    }
+
+    fadeVoiceBackground(
+      VOICE_BACKGROUND_VOLUME,
+      VOICE_FADE_IN_TIME
+    );
+  } catch (error) {
+    console.error("Background music failed:", error);
+  }
+});
+
+// Fade out when the voice is paused.
+voiceAudio.addEventListener("pause", () => {
+  if (!voiceAudio.ended) {
+    fadeVoiceBackground(0, VOICE_FADE_OUT_TIME, true);
+  }
+});
+
+// Fade out when the voice finishes.
+voiceAudio.addEventListener("ended", () => {
+  fadeVoiceBackground(0, VOICE_FADE_OUT_TIME, true);
+});
+
+
 
 
 
