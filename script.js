@@ -2,7 +2,7 @@
 const CONFIG = {
   // Put your playlist audio files in assets/playlist/ and list them here.
   playlist: [
-     { title: "Ennavale", artist: "for hetzy kutty by Sudhan", src: "assets/playlist/Ennavale.mp3" },
+     { title: "Chellamey Hetzy", artist: "for hetzy kutty by Sudhan", src: "assets/playlist/Chellamey.mp3" },
 
   ],
   // Add image paths here. Example: "assets/memories/photos/photo1.jpg"
