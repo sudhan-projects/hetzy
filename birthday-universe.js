@@ -44,6 +44,10 @@ if (universeSection && universeMount) {
   universeAudio.loop = true;
   universeAudio.preload = "auto";
   universeAudio.volume = 0;
+  universeAudio.muted = true;
+  universeAudio.addEventListener("error", () => {
+    console.error("Birthday Universe MP3 failed to load:", universeAudio.error);
+  });
 
   let musicFadeFrame = null;
   let musicRequested = false;
@@ -89,21 +93,24 @@ if (universeSection && universeMount) {
     }
 
     universeAudio.pause();
-    universeAudio.currentTime = 0;
+    try { universeAudio.currentTime = 0; } catch (_) {}
     universeAudio.volume = 0;
+    universeAudio.muted = true;
 
-    // The card click is a direct user gesture, so request playback here.
+    // Start muted directly inside the Birthday Universe card click.
     universeAudio.play()
       .then(() => {
         if (musicRequested) {
+          universeAudio.muted = false;
           fadeUniverseMusic(0.65, 4000);
         } else {
           universeAudio.pause();
+          universeAudio.muted = true;
         }
       })
       .catch(error => {
-        console.error("Universe music could not play:", error);
-        // Keep the request active; a later re-entry can try playback again.
+        console.error("Universe music could not play from the card click:", error);
+        // The next visit to this card will make a fresh gesture-based attempt.
       });
   }
 
@@ -112,6 +119,7 @@ if (universeSection && universeMount) {
 
     fadeUniverseMusic(0, 2000, () => {
       universeAudio.pause();
+      universeAudio.muted = true;
       universeAudio.currentTime = 0;
     });
   }
