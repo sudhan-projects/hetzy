@@ -76,9 +76,10 @@ function prepareBirthdayHomeMusic() {
   birthdayHomeAudio.currentTime = 0;
   birthdayHomeAudio.volume = 0;
 
+  // Start playback directly inside the Yes-button gesture.
   return birthdayHomeAudio.play().catch(error => {
     console.error("Homepage music could not start:", error);
-    homeMusicShouldPlay = false;
+    // Keep the request active so a later screen/button interaction can retry.
   });
 }
 
@@ -88,8 +89,16 @@ function prepareBirthdayHomeMusic() {
 function startBirthdayHomeMusic() {
   if (!homeMusicShouldPlay) return;
 
+  // If playback was paused (for example, after returning from a card),
+  // restart it instead of silently giving up.
   if (birthdayHomeAudio.paused) {
-    console.error("Homepage music was paused before fade-in.");
+    birthdayHomeAudio.play()
+      .then(() => {
+        if (homeMusicShouldPlay) fadeHomeMusic(0.55, 3000);
+      })
+      .catch(error => {
+        console.error("Homepage music retry failed:", error);
+      });
     return;
   }
 
@@ -106,6 +115,18 @@ function stopBirthdayHomeMusic() {
     birthdayHomeAudio.currentTime = 0;
   });
 }
+
+// Used when another full-screen experience takes over its own soundtrack.
+window.stopBirthdayHomeMusicNow = function () {
+  homeMusicShouldPlay = false;
+  if (homeMusicFadeFrame !== null) {
+    cancelAnimationFrame(homeMusicFadeFrame);
+    homeMusicFadeFrame = null;
+  }
+  birthdayHomeAudio.pause();
+  birthdayHomeAudio.volume = 0;
+  birthdayHomeAudio.currentTime = 0;
+};
 
 
 
