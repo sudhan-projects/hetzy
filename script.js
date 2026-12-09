@@ -100,21 +100,6 @@ function prepareBirthdayHomeMusic() {
   return startAttempt;
 }
 
-  birthdayHomeAudio.pause();
-  try { birthdayHomeAudio.currentTime = 0; } catch (_) {}
-  birthdayHomeAudio.volume = 0;
-  birthdayHomeAudio.muted = true;
-
-  // This call happens synchronously inside the Yes-button click.
-  const startAttempt = birthdayHomeAudio.play();
-  startAttempt.then(() => {
-    console.info("Homepage birthday music is ready.");
-  }).catch(error => {
-    console.error("Homepage music could not start from the Yes click:", error);
-    homeMusicShouldPlay = true;
-  });
-  return startAttempt;
-}
 
 
 
