@@ -386,7 +386,7 @@ voiceBackgroundAudio.loop = true;
 voiceBackgroundAudio.preload = "auto";
 
 // BACKGROUND MUSIC SETTINGS
-const VOICE_BACKGROUND_VOLUME = 0.15; // 15% volume
+const VOICE_BACKGROUND_VOLUME = 0.20; // 15% volume
 const VOICE_FADE_IN_TIME = 3000;       // 3 seconds
 const VOICE_FADE_OUT_TIME = 2000;      // 2 seconds
 
