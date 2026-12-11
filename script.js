@@ -139,6 +139,62 @@ function stopBirthdayHomeMusic() {
   });
 }
 
+// Memories music control state.
+const memoryMusicToggle = document.getElementById("memoryMusicToggle");
+let memoryMusicEnabled = true;
+let memoryMusicManuallyPaused = false;
+
+function updateMemoryMusicToggle() {
+  if (!memoryMusicToggle) return;
+
+  memoryMusicToggle.textContent = memoryMusicEnabled
+    ? "🔊 Music ON"
+    : "🔇 Music OFF";
+
+  memoryMusicToggle.setAttribute("aria-pressed", String(memoryMusicEnabled));
+}
+
+function resumeBirthdayHomeMusicAtCurrentPosition() {
+  homeMusicShouldPlay = true;
+  birthdayHomeAudio.muted = false;
+
+  if (birthdayHomeAudio.volume === 0) {
+    birthdayHomeAudio.volume = 0.55;
+  }
+
+  if (birthdayHomeAudio.paused) {
+    birthdayHomeAudio.play().catch(error => {
+      console.error("Could not resume homepage birthday music:", error);
+    });
+  }
+}
+
+if (memoryMusicToggle) {
+  memoryMusicToggle.addEventListener("click", () => {
+    memoryMusicEnabled = !memoryMusicEnabled;
+
+    if (memoryMusicEnabled) {
+      memoryMusicManuallyPaused = false;
+      resumeBirthdayHomeMusicAtCurrentPosition();
+    } else {
+      memoryMusicManuallyPaused = true;
+
+      if (homeMusicFadeFrame !== null) {
+        cancelAnimationFrame(homeMusicFadeFrame);
+        homeMusicFadeFrame = null;
+      }
+
+      birthdayHomeAudio.pause();
+    }
+
+    updateMemoryMusicToggle();
+  });
+
+  updateMemoryMusicToggle();
+}
+
+
+
 // Used when another full-screen experience takes over its own soundtrack.
 window.stopBirthdayHomeMusicNow = function () {
   homeMusicShouldPlay = false;
@@ -159,18 +215,24 @@ window.stopBirthdayHomeMusicNow = function () {
 // Open the selected surprise card
 document.querySelectorAll("[data-open]").forEach(button => {
   button.addEventListener("click", () => {
+    const cardsThatKeepMusic = ["letter", "memories", "your-letter"];
 
-    // Fade out homepage birthday music.
-    stopBirthdayHomeMusic();
-
-    // Open the selected card.
-showScreen(button.dataset.open);
-
-    // Reset Memories to its Photos / Videos menu.
-    if (button.dataset.open === "memories") {
-      resetMemories();
+    // Keep the birthday song playing on these three cards.
+    if (!cardsThatKeepMusic.includes(button.dataset.open)) {
+      stopBirthdayHomeMusic();
     }
 
+    showScreen(button.dataset.open);
+
+    if (button.dataset.open === "memories") {
+      resetMemories();
+
+      // Start Memories with its music control switched ON.
+      memoryMusicEnabled = true;
+      memoryMusicManuallyPaused = false;
+      updateMemoryMusicToggle();
+      resumeBirthdayHomeMusicAtCurrentPosition();
+    }
   });
 });
 
@@ -228,10 +290,18 @@ document.querySelectorAll("[data-back]").forEach(button => {
     voiceAudio.pause();
     fadeVoiceBackground(0, VOICE_FADE_OUT_TIME, true);
 
-    // Restart homepage birthday music from the beginning.
-    homeMusicShouldPlay = true;
-    birthdayHomeAudio.currentTime = 0;
-    startBirthdayHomeMusic();
+    // If another card stopped the song, restart it from the beginning.
+    if (!homeMusicShouldPlay) {
+      birthdayHomeAudio.currentTime = 0;
+      homeMusicShouldPlay = true;
+      startBirthdayHomeMusic();
+    } else if (memoryMusicManuallyPaused) {
+      // Leaving Memories resumes the song from its paused position.
+      memoryMusicManuallyPaused = false;
+      memoryMusicEnabled = true;
+      updateMemoryMusicToggle();
+      resumeBirthdayHomeMusicAtCurrentPosition();
+    }
   });
 });
 
