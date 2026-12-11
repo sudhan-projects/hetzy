@@ -376,7 +376,7 @@ body {
 
 /* MEMORIES MUSIC ON/OFF BUTTON */
 .memory-music-toggle {
-  display: inline-block;
+  display: block;
   margin: 12px auto 22px;
   padding: 11px 22px;
   border: 1px solid #ead6df;
