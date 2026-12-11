@@ -372,3 +372,27 @@ body {
     grid-template-columns: 1fr;
   }
 }
+
+
+/* MEMORIES MUSIC ON/OFF BUTTON */
+.memory-music-toggle {
+  display: inline-block;
+  margin: 12px auto 22px;
+  padding: 11px 22px;
+  border: 1px solid #ead6df;
+  border-radius: 30px;
+  background: #fff4f7;
+  color: #806174;
+  font: 600 12px "DM Sans", sans-serif;
+  cursor: pointer;
+  transition: all 0.25s ease;
+}
+
+.memory-music-toggle:hover {
+  background: #f8e5ed;
+  transform: translateY(-2px);
+}
+
+.memory-music-toggle:active {
+  transform: scale(0.96);
+}
