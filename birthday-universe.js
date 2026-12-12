@@ -39,7 +39,7 @@ if (universeSection && universeMount) {
 
 
   // BIRTHDAY UNIVERSE BACKGROUND MUSIC
-  const universeAudio = new Audio("assets/birthday-universe.mp3");
+  const universeAudio = new Audio("https://raw.githubusercontent.com/sudhan-projects/hetzy/8c396abc452e496f8c81d626300c793fd2d8797c/assets/The%20First%20Warmth.mp3");
 
   universeAudio.loop = true;
   universeAudio.preload = "auto";
