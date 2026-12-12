@@ -949,7 +949,7 @@
         if (volume >= 0.35) {
           clearInterval(gardenFadeTimer);
         }
-      }, 80);
+      }, 40);
 
     } catch (error) {
       console.warn("Garden music could not play:", error);
@@ -968,7 +968,7 @@
       let volume = gardenAudio.volume;
 
       gardenFadeTimer = setInterval(() => {
-        volume = Math.max(volume - 0.014, 0);
+        volume = Math.max(volume - 0.007, 0);
         gardenAudio.volume = volume;
 
         if (volume <= 0) {
@@ -977,7 +977,7 @@
           gardenAudio.currentTime = 0;
           resolve();
         }
-      }, 80);
+      }, 40);
    });
   }
 
