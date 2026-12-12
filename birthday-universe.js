@@ -102,7 +102,7 @@ if (universeSection && universeMount) {
     universeAudio.play()
       .then(() => {
         if (musicRequested) {
-          fadeUniverseMusic(0.65, 4000);
+          fadeUniverseMusic(0.65, 1000);
         } else {
           universeAudio.pause();
           universeAudio.muted = true;
