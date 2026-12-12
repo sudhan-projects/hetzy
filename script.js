@@ -12,7 +12,6 @@ const CONFIG = {
   // Add short video paths here. Example: "assets/memories/videos/clip1.mp4"
   videos: [
     "assets/memories/videos/hzvd1.mp4",
-    "assets/memories/videos/hzvd2.mp4",
     "assets/memories/videos/hzvd3.mp4",
     "assets/memories/videos/hzvd4.mp4"
   ],
