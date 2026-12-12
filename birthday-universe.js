@@ -95,13 +95,13 @@ if (universeSection && universeMount) {
     universeAudio.pause();
     try { universeAudio.currentTime = 0; } catch (_) {}
     universeAudio.volume = 0;
-    universeAudio.muted = true;
+    // Start unmuted within the user's tap. Some mobile browsers allow muted
+    // playback but block a later script-driven unmute.
+    universeAudio.muted = false;
 
-    // Start muted directly inside the Birthday Universe card click.
     universeAudio.play()
       .then(() => {
         if (musicRequested) {
-          universeAudio.muted = false;
           fadeUniverseMusic(0.65, 4000);
         } else {
           universeAudio.pause();
