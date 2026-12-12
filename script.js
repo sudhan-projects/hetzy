@@ -13,7 +13,12 @@ const CONFIG = {
   videos: [
     "assets/memories/videos/hzvd1.mp4",
     "assets/memories/videos/hzvd3.mp4",
-    "assets/memories/videos/hzvd4.mp4"
+    "assets/memories/videos/hzvd4.mp4",
+    "assets/memories/videos/hzvd5.mp4",
+    "assets/memories/videos/hzvd6.mp4",
+    "assets/memories/videos/hzvd7.mp4",
+    "assets/memories/videos/hzvd8.mp4",
+    "assets/memories/videos/hzvd9.mp4",
   ],
   // Put your recorded voice file in assets/voice/ and set its path here.
   voice: "assets/voice/your-voice-message.mp3"
