@@ -132,7 +132,7 @@ function startBirthdayHomeMusic() {
   const revealMusic = () => {
     if (!homeMusicShouldPlay) return;
     birthdayHomeAudio.muted = false;
-    fadeHomeMusic(0.55, 3000);
+    fadeHomeMusic(0.55, 1000);
   };
 
   // If the first play request is still pending or was blocked, retry.
@@ -154,7 +154,7 @@ function startBirthdayHomeMusic() {
 function stopBirthdayHomeMusic() {
   homeMusicShouldPlay = false;
 
-  fadeHomeMusic(0, 1800, () => {
+  fadeHomeMusic(0, 2000, () => {
     birthdayHomeAudio.pause();
     birthdayHomeAudio.muted = true;
     birthdayHomeAudio.currentTime = 0;
@@ -479,7 +479,7 @@ voiceBackgroundAudio.preload = "auto";
 
 // BACKGROUND MUSIC SETTINGS
 const VOICE_BACKGROUND_VOLUME = 0.15; // 15% volume
-const VOICE_FADE_IN_TIME = 3000;       // 3 seconds
+const VOICE_FADE_IN_TIME = 1000;       // 1 second
 const VOICE_FADE_OUT_TIME = 2000;      // 2 seconds
 
 let voiceMusicFadeFrame = null;
