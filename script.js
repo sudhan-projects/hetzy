@@ -54,16 +54,43 @@ function showScreen(id) {
 const birthdayHomeAudio = new Audio("assets/happy-birthday.mp3");
 birthdayHomeAudio.loop = true;
 birthdayHomeAudio.preload = "auto";
-birthdayHomeAudio.volume = 0;
-// Start muted during the Yes-button gesture, then unmute after the GIF.
-// Muted playback is permitted by more browsers and avoids silent autoplay-policy failures.
-birthdayHomeAudio.muted = true;
+birthdayHomeAudio.volume = 1;
+birthdayHomeAudio.muted = false;
+
 birthdayHomeAudio.addEventListener("error", () => {
   console.error("Homepage MP3 failed to load:", birthdayHomeAudio.error);
 });
 
 let homeMusicFadeFrame = null;
 let homeMusicShouldPlay = false;
+let homeMusicAudioContext = null;
+let homeMusicGain = null;
+let homeMusicSource = null;
+
+function activateHomeMusicAudio() {
+  const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+
+  if (!AudioContextClass) return Promise.resolve(false);
+
+  try {
+    if (!homeMusicAudioContext) {
+      homeMusicAudioContext = new AudioContextClass();
+      homeMusicGain = homeMusicAudioContext.createGain();
+      homeMusicGain.gain.value = 0;
+
+      homeMusicSource = homeMusicAudioContext.createMediaElementSource(birthdayHomeAudio);
+      homeMusicSource.connect(homeMusicGain);
+      homeMusicGain.connect(homeMusicAudioContext.destination);
+    }
+
+    // Called directly from the Yes-button gesture so mobile browsers can
+    // unlock Web Audio before the teddy GIF finishes.
+    return homeMusicAudioContext.resume().then(() => true);
+  } catch (error) {
+    console.error("Homepage audio context setup failed:", error);
+    return Promise.resolve(false);
+  }
+}
 
 function fadeHomeMusic(targetVolume, duration, onComplete) {
   if (homeMusicFadeFrame !== null) {
@@ -71,14 +98,23 @@ function fadeHomeMusic(targetVolume, duration, onComplete) {
     homeMusicFadeFrame = null;
   }
 
-  const startVolume = birthdayHomeAudio.volume;
+  const useWebAudio = !!homeMusicGain;
+  const startVolume = useWebAudio
+    ? homeMusicGain.gain.value
+    : birthdayHomeAudio.volume;
   const startTime = performance.now();
 
   function fade(now) {
     const progress = Math.min(1, (now - startTime) / duration);
+    const volume = startVolume + (targetVolume - startVolume) * progress;
 
-    birthdayHomeAudio.volume =
-      startVolume + (targetVolume - startVolume) * progress;
+    // GainNode works on mobile Safari/Chrome even where HTMLAudioElement
+    // volume changes are restricted or ignored.
+    if (useWebAudio) {
+      homeMusicGain.gain.value = volume;
+    } else {
+      birthdayHomeAudio.volume = volume;
+    }
 
     if (progress < 1) {
       homeMusicFadeFrame = requestAnimationFrame(fade);
@@ -90,7 +126,6 @@ function fadeHomeMusic(targetVolume, duration, onComplete) {
 
   homeMusicFadeFrame = requestAnimationFrame(fade);
 }
-
 
 function prepareBirthdayHomeMusic() {
   homeMusicShouldPlay = true;
@@ -106,25 +141,25 @@ function prepareBirthdayHomeMusic() {
     birthdayHomeAudio.currentTime = 0;
   } catch (_) {}
 
-  // Start unmuted but at zero volume during the Yes-button click.
-  birthdayHomeAudio.volume = 0;
   birthdayHomeAudio.muted = false;
+  birthdayHomeAudio.volume = 1;
 
-  // This must run directly inside the Yes-button click.
+  if (homeMusicGain) {
+    homeMusicGain.gain.value = 0;
+  }
+
+  // Both activation calls happen synchronously in the Yes-button click.
+  // Playback begins silently while the GIF is shown; the gain fades up
+  // when the home screen appears.
+  activateHomeMusicAudio();
+
   const startAttempt = birthdayHomeAudio.play();
-
-  startAttempt.then(() => {
-    console.info("Homepage birthday music is ready.");
-  }).catch(error => {
-    console.error("Homepage music could not start:", error);
+  startAttempt.catch(error => {
+    console.error("Homepage music could not start from Yes button:", error);
   });
 
   return startAttempt;
 }
-
-
-
-
 
 function startBirthdayHomeMusic() {
   if (!homeMusicShouldPlay) return;
@@ -132,24 +167,36 @@ function startBirthdayHomeMusic() {
   const revealMusic = () => {
     if (!homeMusicShouldPlay) return;
     birthdayHomeAudio.muted = false;
+    birthdayHomeAudio.volume = 1;
     fadeHomeMusic(0.55, 1000);
   };
 
-  // If the first play request is still pending or was blocked, retry.
-  if (birthdayHomeAudio.paused) {
-    birthdayHomeAudio.play()
-      .then(revealMusic)
-      .catch(error => {
-        console.error("Homepage music retry failed:", error);
-        // Keep the request enabled. A later Back/Yes interaction can retry.
+  const contextReady = homeMusicAudioContext
+    ? homeMusicAudioContext.resume()
+    : activateHomeMusicAudio();
+
+  Promise.resolve(contextReady).then(() => {
+    if (birthdayHomeAudio.paused) {
+      birthdayHomeAudio.play()
+        .then(revealMusic)
+        .catch(error => {
+          console.error("Homepage music retry failed:", error);
+        });
+    } else {
+      revealMusic();
+    }
+  }).catch(error => {
+    console.error("Homepage audio context could not resume:", error);
+    // Fallback to normal HTML audio playback if Web Audio is unavailable.
+    if (birthdayHomeAudio.paused) {
+      birthdayHomeAudio.play().then(revealMusic).catch(playError => {
+        console.error("Homepage music fallback failed:", playError);
       });
-    return;
-  }
-
-  revealMusic();
+    } else {
+      revealMusic();
+    }
+  });
 }
-
-
 
 function stopBirthdayHomeMusic() {
   homeMusicShouldPlay = false;
@@ -179,16 +226,25 @@ function updateMemoryMusicToggle() {
 function resumeBirthdayHomeMusicAtCurrentPosition() {
   homeMusicShouldPlay = true;
   birthdayHomeAudio.muted = false;
+  birthdayHomeAudio.volume = 1;
 
-  if (birthdayHomeAudio.volume === 0) {
-    birthdayHomeAudio.volume = 0.55;
-  }
+  const resumeContext = homeMusicAudioContext
+    ? homeMusicAudioContext.resume()
+    : activateHomeMusicAudio();
 
-  if (birthdayHomeAudio.paused) {
-    birthdayHomeAudio.play().catch(error => {
-      console.error("Could not resume homepage birthday music:", error);
-    });
-  }
+  Promise.resolve(resumeContext).then(() => {
+    if (homeMusicGain && homeMusicGain.gain.value === 0) {
+      fadeHomeMusic(0.55, 1000);
+    }
+
+    if (birthdayHomeAudio.paused) {
+      birthdayHomeAudio.play().catch(error => {
+        console.error("Could not resume homepage birthday music:", error);
+      });
+    }
+  }).catch(error => {
+    console.error("Could not resume homepage audio context:", error);
+  });
 }
 
 if (memoryMusicToggle) {
@@ -226,7 +282,8 @@ window.stopBirthdayHomeMusicNow = function () {
   }
   birthdayHomeAudio.pause();
   birthdayHomeAudio.muted = true;
-  birthdayHomeAudio.volume = 0;
+  birthdayHomeAudio.volume = 1;
+  if (homeMusicGain) homeMusicGain.gain.value = 0;
   birthdayHomeAudio.currentTime = 0;
 };
 
