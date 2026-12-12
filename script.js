@@ -7,7 +7,25 @@ const CONFIG = {
   ],
   // Add image paths here. Example: "assets/memories/photos/photo1.jpg"
   photos: [
-    "assets/memories/photos/photo.jpeg"
+    "assets/memories/photos/photo.jpeg",
+    "assets/memories/photos/photo2.jpeg",
+    "assets/memories/photos/photo3.jpeg",
+    "assets/memories/photos/photo4.jpeg",
+    "assets/memories/photos/photo5.jpeg",
+    "assets/memories/photos/photo6.jpeg",
+    "assets/memories/photos/photo7.jpeg",
+    "assets/memories/photos/photo8.jpeg",
+    "assets/memories/photos/photo9.jpeg",
+    "assets/memories/photos/photo10.jpeg",
+    "assets/memories/photos/photo11.jpeg",
+    "assets/memories/photos/photo12.jpeg",
+    "assets/memories/photos/photo13.jpeg",
+    "assets/memories/photos/photo14.jpeg",
+    "assets/memories/photos/photo15.jpeg",
+    "assets/memories/photos/photo16.jpeg",
+    "assets/memories/photos/photo17.jpeg",
+    
+
   ],
   // Add short video paths here. Example: "assets/memories/videos/clip1.mp4"
   videos: [
