@@ -43,7 +43,7 @@ if (universeSection && universeMount) {
 
   universeAudio.loop = true;
   universeAudio.preload = "auto";
-  universeAudio.volume = 0;
+  universeAudio.volume = 1;
   universeAudio.muted = true;
   universeAudio.addEventListener("error", () => {
     console.error("Birthday Universe MP3 failed to load:", universeAudio.error);
@@ -51,6 +51,46 @@ if (universeSection && universeMount) {
 
   let musicFadeFrame = null;
   let musicRequested = false;
+  let universeAudioContext = null;
+  let universeMusicGain = null;
+  let universeMusicSource = null;
+
+  function prepareUniverseAudioContext() {
+    const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+    if (!AudioContextClass) return false;
+
+    try {
+      if (!universeAudioContext) {
+        universeAudioContext = new AudioContextClass();
+        universeMusicGain = universeAudioContext.createGain();
+        universeMusicGain.gain.value = 0;
+        universeMusicSource = universeAudioContext.createMediaElementSource(universeAudio);
+        universeMusicSource.connect(universeMusicGain);
+        universeMusicGain.connect(universeAudioContext.destination);
+      }
+      return true;
+    } catch (error) {
+      console.warn("Birthday Universe Web Audio setup unavailable; using HTML audio:", error);
+      universeAudioContext = null;
+      universeMusicGain = null;
+      universeMusicSource = null;
+      return false;
+    }
+  }
+
+  function getUniverseMusicLevel() {
+    return universeMusicGain
+      ? universeMusicGain.gain.value
+      : universeAudio.volume;
+  }
+
+  function setUniverseMusicLevel(level) {
+    if (universeMusicGain) {
+      universeMusicGain.gain.value = level;
+    } else {
+      universeAudio.volume = level;
+    }
+  }
 
   function fadeUniverseMusic(targetVolume, duration, onComplete) {
     if (musicFadeFrame !== null) {
@@ -58,14 +98,14 @@ if (universeSection && universeMount) {
       musicFadeFrame = null;
     }
 
-    const startVolume = universeAudio.volume;
+    const startVolume = getUniverseMusicLevel();
     const startTime = performance.now();
 
     function fade(now) {
       const progress = Math.min(1, (now - startTime) / duration);
-
-      universeAudio.volume =
-        startVolume + (targetVolume - startVolume) * progress;
+      setUniverseMusicLevel(
+        startVolume + (targetVolume - startVolume) * progress
+      );
 
       if (progress < 1) {
         musicFadeFrame = requestAnimationFrame(fade);
@@ -82,7 +122,6 @@ if (universeSection && universeMount) {
     musicRequested = true;
 
     // Stop the homepage soundtrack before starting this card's soundtrack.
-    // This avoids two background tracks competing during the transition.
     if (typeof window.stopBirthdayHomeMusicNow === "function") {
       window.stopBirthdayHomeMusicNow();
     }
@@ -94,12 +133,21 @@ if (universeSection && universeMount) {
 
     universeAudio.pause();
     try { universeAudio.currentTime = 0; } catch (_) {}
-    universeAudio.volume = 0;
-    // Start unmuted within the user's tap. Some mobile browsers allow muted
-    // playback but block a later script-driven unmute.
+
+    // Keep the media element audible; Web Audio controls the fade on mobile.
+    universeAudio.volume = 1;
     universeAudio.muted = false;
 
-    universeAudio.play()
+    // Both calls are made directly in the card's tap gesture to unlock
+    // playback and Web Audio on mobile browsers.
+    const hasWebAudio = prepareUniverseAudioContext();
+    const contextReady = hasWebAudio
+      ? universeAudioContext.resume()
+      : Promise.resolve();
+
+    const playback = universeAudio.play();
+
+    Promise.all([contextReady, playback])
       .then(() => {
         if (musicRequested) {
           fadeUniverseMusic(0.65, 1000);
@@ -110,7 +158,6 @@ if (universeSection && universeMount) {
       })
       .catch(error => {
         console.error("Universe music could not play from the card click:", error);
-        // The next visit to this card will make a fresh gesture-based attempt.
       });
   }
 
@@ -120,6 +167,7 @@ if (universeSection && universeMount) {
     fadeUniverseMusic(0, 2000, () => {
       universeAudio.pause();
       universeAudio.muted = true;
+      universeAudio.volume = 1;
       universeAudio.currentTime = 0;
     });
   }
@@ -139,7 +187,6 @@ if (universeSection && universeMount) {
   if (universeBackButton) {
     universeBackButton.addEventListener("click", stopUniverseMusic);
   }
-
 
   function updateMessage(index) {
     const item = stars[index];
