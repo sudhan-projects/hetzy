@@ -10,6 +10,7 @@ const CONFIG = {
   photos: [
     "assets/memories/photos/photo.jpeg",
     "assets/memories/photos/me_and_my_thangachii.png",
+    "assets/memories/photos/me_and_my_thangachii.png",
     "assets/memories/photos/photo2.jpeg",
     "assets/memories/photos/photo3.jpeg",
     "assets/memories/photos/photo4.jpeg",
