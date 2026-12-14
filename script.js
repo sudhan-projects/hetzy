@@ -9,7 +9,7 @@ const CONFIG = {
   // Add image paths here. Example: "assets/memories/photos/photo1.jpg"
   photos: [
     "assets/memories/photos/photo.jpeg",
-    "assets/memories/photos/me_and_my_thangachii.png"
+    "assets/memories/photos/me_and_my_thangachii.png",
     "assets/memories/photos/photo2.jpeg",
     "assets/memories/photos/photo3.jpeg",
     "assets/memories/photos/photo4.jpeg",
