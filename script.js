@@ -4,6 +4,7 @@ const CONFIG = {
   playlist: [
      { title: "Chellamey Hetzy", artist: "for hetzy kutty by Sudhan", src: "assets/playlist/Chellamey.mp3" },
      { title: "Important vn😭", artist: "Idhukku Please Answer pannu 🙏🏻😭🥺", src: "assets/playlist/playlist-vn.mp3" },
+     { title: "Last 😭", artist: "written by ❤️‍🩹", src: "assets/playlist/playlist-vn2.mpeg" },
 
   ],
   // Add image paths here. Example: "assets/memories/photos/photo1.jpg"
